@@ -1,0 +1,471 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="AdminMaster.master.cs" Inherits="Iready.Admin.Master.AdminMaster" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>I-Ready — Admin Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    
+    <style>
+        /* ========== CORE LAYOUT SYSTEM REPAIR ========== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --g900: #12162e; 
+            --g700: #1e244a; 
+            --g500: #6366f1;
+            --g400: #818cf8; 
+            --g300: #a5b4fc; 
+            --g100: rgba(255, 255, 255, 0.08); 
+            --g50: rgba(255, 255, 255, 0.04);
+            --ink: #e2e8f0; 
+            --ink70: #94a3b8; 
+            --ink40: #64748b;
+            --ink12: rgba(255, 255, 255, 0.08); 
+            --ink06: rgba(255, 255, 255, 0.04);
+            --paper: radial-gradient(circle at top right, #1a1f3c 0%, #0d0f1d 100%); 
+            --white: rgba(30, 41, 59, 0.45);
+            --sidebar: 260px; 
+            --hdr: 64px;
+            --r-md: 12px; 
+            --r-lg: 16px; 
+            --r-xl: 20px;
+        }
+
+        html, body { 
+            height: 100%;
+            background: #0d0f1d;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: var(--paper) !important; 
+            color: var(--ink);
+            min-height: 100vh; 
+            font-size: 15px; 
+            line-height: 1.5;
+        }
+
+        /* Fixed Grid Matrix Shell */
+        .shell { 
+            display: grid; 
+            grid-template-columns: var(--sidebar) 1fr; 
+            min-height: 100vh; 
+            width: 100%;
+        }
+
+        /* Sidebar Overlay Backdrop for Mobile Viewports */
+        #sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 16, 0.6);
+            z-index: 150;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        
+        /* Sidebar Navigation Container */
+        #sidebar {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: var(--sidebar); 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            bottom: 0; 
+            z-index: 200;
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        
+        .brand { 
+            padding: 24px 20px; 
+            border-bottom: 1px solid rgba(255,255,255,.06); 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            flex-shrink: 0; 
+        }
+        .brand-mark { 
+            width: 36px; 
+            height: 36px; 
+            border-radius: 10px; 
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+        }
+        .brand-mark svg { width: 18px; height: 18px; color: #fff; }
+        .brand-text strong { font-size: 16px; font-weight: 700; color: #fff; display: block; line-height: 1.2; letter-spacing: 0.5px; }
+        .brand-text span { font-size: 11px; color: var(--ink40); text-transform: uppercase; letter-spacing: 1px; }
+
+        .nav-links { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+        .nav-lbl { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink40); padding: 12px 12px 6px; }
+        
+        .nav-btn { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            padding: 11px 14px; 
+            border-radius: var(--r-md); 
+            background: none; 
+            border: none; 
+            cursor: pointer; 
+            font-family: inherit; 
+            font-size: 14px; 
+            font-weight: 500; 
+            color: var(--ink70); 
+            width: 100%; 
+            text-align: left; 
+            transition: all .2s; 
+        }
+        .nav-btn i { width: 16px; text-align: center; font-size: 15px; opacity: 0.8; }
+        .nav-btn:hover { background: rgba(255,255,255,.04); color: #fff; padding-left: 18px; }
+        .nav-btn.active { 
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(168, 85, 247, 0.1) 100%); 
+            color: #fff; 
+            font-weight: 600; 
+            border-left: 3px solid #6366f1;
+        }
+
+        .sb-foot { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,.06); flex-shrink: 0; background: rgba(10, 15, 30, 0.3); }
+        .sb-user { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            padding: 12px; 
+            margin-bottom: 8px; 
+            border-radius: var(--r-md); 
+            cursor: pointer; 
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all .2s; 
+        }
+        .sb-user:hover { background: rgba(255,255,255,.06); border-color: rgba(99, 102, 241, 0.3); }
+        .sb-av { 
+            width: 38px; 
+            height: 38px; 
+            border-radius: 50%; 
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); 
+            color: #fff; 
+            font-weight: 700; 
+            font-size: 14px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .sb-name { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.2; }
+        .sb-role { font-size: 11px; color: var(--ink40); margin-top: 2px; }
+        
+        .nav-btn.logout { color: #f87171; margin-top: 4px; }
+        .nav-btn.logout:hover { background: rgba(239,68,68,.15); color: #fca5a5; }
+
+        /* Main Workspace Panel */
+        #main-wrapper { 
+            grid-column: 2; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            min-width: 0; 
+        }
+
+        /* Dynamic Header Toolbar */
+        #header { 
+            position: sticky; 
+            top: 0; 
+            z-index: 90; 
+            background: rgba(13, 15, 29, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06); 
+            height: var(--hdr); 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 0 32px; 
+        }
+        
+        .hamburger { 
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            width: 38px; 
+            height: 38px; 
+            background: rgba(255,255,255,0.04); 
+            border: 1px solid rgba(255,255,255,0.08); 
+            cursor: pointer; 
+            color: #fff; 
+            border-radius: var(--r-md); 
+        }
+        
+        .hdr-l { display: flex; align-items: center; gap: 14px; }
+        
+        /* Glassmorphic Indicator Status Title */
+        .breadcrumb { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            padding: 6px 14px; 
+            background: rgba(99, 102, 241, 0.1); 
+            border: 1px solid rgba(99, 102, 241, 0.2); 
+            border-radius: 20px; 
+            font-size: 12px; 
+            font-weight: 600; 
+            color: #a5b4fc; 
+            white-space: nowrap; 
+        }
+        .breadcrumb svg { width: 12px; height: 12px; color: #818cf8; }
+        .hdr-sep { color: rgba(255,255,255,0.15); font-weight: 300; }
+        .hdr-date { font-size: 13px; color: var(--ink70); font-weight: 500; }
+        .hdr-r { display: flex; align-items: center; }
+
+        #content-area { 
+            flex: 1; 
+            padding: 40px 32px; 
+            width: 100%;
+        }
+
+        /* Workspace Settings Wheel Controls */
+        .layout-customizer { position: fixed; bottom: 24px; right: 24px; z-index: 1000; }
+        .customizer-btn { 
+            width: 46px; 
+            height: 46px; 
+            border-radius: 50%; 
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 18px; 
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3); 
+        }
+        
+        .customizer-panel { 
+            position: fixed; 
+            bottom: 84px; 
+            right: 24px; 
+            width: 290px; 
+            background: #1e293b; 
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; 
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4); 
+            z-index: 1000; 
+            display: none; 
+            overflow: hidden; 
+        }
+        .customizer-panel.show { display: block; }
+        .customizer-header { padding: 16px 20px; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; }
+        .customizer-header h3 { font-size: 15px; font-weight: 600; margin: 0; color: #fff; }
+        .customizer-header button { background: none; border: none; color: var(--ink70); font-size: 20px; cursor: pointer; }
+        .customizer-body { padding: 20px; }
+        .customizer-section { margin-bottom: 18px; }
+        .customizer-section label { display: block; font-size: 12px; font-weight: 600; color: var(--ink70); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .zoom-buttons { display: flex; gap: 8px; }
+        .zoom-btn { flex: 1; padding: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: #fff; border-radius: 8px; cursor: pointer; font-size: 13px; }
+        .zoom-value { text-align: center; margin-top: 8px; font-size: 12px; color: var(--ink40); }
+        
+        .toast { display: none; position: fixed; bottom: 24px; left: 24px; background: #0f172a; border: 1px solid rgba(16, 185, 129, 0.2); color: #fff; padding: 14px 22px; border-radius: var(--r-md); font-size: 13px; font-weight: 600; align-items: center; gap: 10px; z-index: 500; }
+        .toast.show { display: flex; }
+
+        /* Responsive Component Breakpoints */
+        @media (max-width: 1024px) {
+            .shell { grid-template-columns: 1fr; }
+            #sidebar { 
+                transform: translateX(-100%); 
+                transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1); 
+            }
+            #sidebar.open { transform: translateX(0); }
+            #main-wrapper { grid-column: 1; }
+            .hamburger { display: flex; }
+        }
+        @media (max-width: 576px) {
+            .hdr-sep, .hdr-date { display: none; }
+            #content-area { padding: 24px 16px; }
+        }
+    </style>
+</head>
+<body>
+<form id="form1" runat="server">
+    <div class="shell">
+        <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <aside id="sidebar">
+            <div class="brand">
+                <div class="brand-mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="brand-text"><strong>I-Ready</strong><span>Admin Portal</span></div>
+            </div>
+            
+            <div class="nav-links">
+                <div class="nav-lbl">Main Dashboard</div>
+                <button type="button" class="nav-btn active" onclick="location.href='/Admin/Pages/AdminDashboard.aspx'">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard Terminal
+                </button>
+               <button type="button" class="nav-btn" onclick="location.href='/Admin/Pages/UserManagement.aspx'">
+    <i class="fa-solid fa-users"></i> Identity Matrix
+</button>
+                <button type="button" class="nav-btn" onclick="location.href='/Admin/Pages/Logs.aspx'">
+                    <i class="fa-solid fa-shield-halved"></i> Logs Account
+                </button>
+
+               <div class="nav-lbl">Staff Management</div>
+<button type="button" class="nav-btn" onclick="location.href='/Admin/Pages/Logs.aspx'">
+    <i class="fa-solid fa-user-tie"></i> Counselor Registry
+</button>
+                <button type="button" class="nav-btn" onclick="location.href='/Admin/Pages/Settings.aspx'">
+                    <i class="fa-solid fa-sliders"></i> Configuration
+                </button>
+            </div>
+            
+            <div class="sb-foot">
+                <div class="sb-user" onclick="location.href='/Admin/Pages/Profile.aspx'">
+                    <div class="sb-av"><%: Session["UserInitial"] ?? "AD" %></div>
+                    <div>
+                        <div class="sb-name"><%: Session["FullName"] ?? "Administrator" %></div>
+                        <div class="sb-role">Root Admin Node</div>
+                    </div>
+                </div>
+                <button type="button" class="nav-btn logout" onclick="confirmLogout()">
+                    <i class="fa-solid fa-power-off"></i> Terminate Session
+                </button>
+                <asp:Button ID="btnLogout" runat="server" OnClick="btnLogout_Click" Style="display:none" />
+            </div>
+        </aside>
+
+        <div id="main-wrapper">
+            <header id="header">
+                <div class="hdr-l">
+                    <button type="button" class="hamburger" onclick="toggleSidebar()">☰</button>
+                    <span class="breadcrumb">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                        </svg>
+                        <asp:ContentPlaceHolder ID="BreadcrumbTitle" runat="server">Core Control</asp:ContentPlaceHolder>
+                    </span>
+                    <span class="hdr-sep">|</span>
+                    <span class="hdr-date" id="lblDay"></span>
+                </div>
+                <div class="hdr-r"></div>
+            </header>
+            
+            <div id="content-area">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+            </div>
+        </div>
+
+        <div class="layout-customizer">
+            <button type="button" class="customizer-btn" id="openCustomizer">⚙️</button>
+        </div>
+        
+        <div class="customizer-panel" id="customizerPanel">
+            <div class="customizer-header">
+                <h3>Workspace Modifiers</h3>
+                <button type="button" id="closeCustomizer">&times;</button>
+            </div>
+            <div class="customizer-body">
+                <div class="customizer-section">
+                    <label>Viewport Scaling</label>
+                    <div class="zoom-buttons">
+                        <button type="button" class="zoom-btn" id="zoomOut">Zoom -</button>
+                        <button type="button" class="zoom-btn" id="zoomIn">Zoom +</button>
+                    </div>
+                    <div class="zoom-value" id="zoomValue">100%</div>
+                </div>
+                <button type="button" class="zoom-btn w-100 border-0 mt-2" style="background: rgba(255,255,255,0.05);" id="zoomReset">Restore Defaults</button>
+            </div>
+        </div>
+
+        <div class="toast" id="toast">
+            <span id="toastMsg"></span>
+        </div>
+    </div>
+</form>
+
+<script>
+    // System Timestamp Initializer
+    document.getElementById('lblDay').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    function showToast(msg) {
+        var t = $('#toast');
+        $('#toastMsg').text(msg);
+        t.addClass('show');
+        setTimeout(function () { t.removeClass('show'); }, 3000);
+    }
+
+    function confirmLogout() {
+        if (!confirm('Are you sure you want to terminate your secure admin session?')) return;
+        var btnClient = '<%= btnLogout.ClientID %>';
+        var btn = document.getElementById(btnClient);
+        if (btn) {
+            try { btn.click(); return; } catch (e) { }
+        }
+        window.location.href = '<%= ResolveUrl("~/Login.aspx") %>';
+    }
+
+    // Handlers for Opening & Closing the Sliding Responsive Sidebar
+    function toggleSidebar() {
+        var sidebar = document.getElementById('sidebar');
+        var overlay = document.getElementById('sidebar-overlay');
+
+        sidebar.classList.toggle('open');
+
+        if (sidebar.classList.contains('open')) {
+            $(overlay).fadeIn(200);
+        } else {
+            $(overlay).fadeOut(200);
+        }
+    }
+
+    // Viewport Context Zoom Modifier Engine
+    var currentZoom = 100;
+    var savedZoom = localStorage.getItem('adminZoom');
+    if (savedZoom) {
+        currentZoom = parseInt(savedZoom);
+        document.body.style.zoom = currentZoom + '%';
+        document.getElementById('zoomValue').textContent = currentZoom + '%';
+    }
+
+    document.getElementById('openCustomizer').addEventListener('click', function () { document.getElementById('customizerPanel').classList.toggle('show'); });
+    document.getElementById('closeCustomizer').addEventListener('click', function () { document.getElementById('customizerPanel').classList.remove('show'); });
+
+    document.getElementById('zoomIn').addEventListener('click', function () {
+        if (currentZoom < 130) {
+            currentZoom += 10;
+            document.body.style.zoom = currentZoom + '%';
+            document.getElementById('zoomValue').textContent = currentZoom + '%';
+            localStorage.setItem('adminZoom', currentZoom);
+        }
+    });
+    document.getElementById('zoomOut').addEventListener('click', function () {
+        if (currentZoom > 80) {
+            currentZoom -= 10;
+            document.body.style.zoom = currentZoom + '%';
+            document.getElementById('zoomValue').textContent = currentZoom + '%';
+            localStorage.setItem('adminZoom', currentZoom);
+        }
+    });
+    document.getElementById('zoomReset').addEventListener('click', function () {
+        currentZoom = 100;
+        document.body.style.zoom = '100%';
+        document.getElementById('zoomValue').textContent = '100%';
+        localStorage.setItem('adminZoom', 100);
+    });
+</script>
+</body>
+</html>
